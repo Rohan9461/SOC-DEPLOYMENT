@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Generate BL</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>.mandatory::after { content: " *"; color: red; }</style>
+</head>
+<body class="bg-light">
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="text-primary">Generate Bill of Lading (BL)</h3>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary btn-sm">Back</a>
+  </div>
+
+  <form method="POST">
+    <div class="row g-2 mb-2">
+      <div class="col-md-6"><label class="mandatory">Shipper</label><input type="text" name="shipper" class="form-control" value="{{ prefill.shipper if prefill else '' }}" required></div>
+      <div class="col-md-6"><label class="mandatory">Consignee</label><input type="text" name="consignee" class="form-control" value="{{ prefill.consignee if prefill else '' }}" required></div>
+    </div>
+
+    <div class="row g-2 mb-2">
+      <div class="col-md-4"><label class="mandatory">Notify Party</label><input type="text" name="notify" class="form-control" required></div>
+
+      <!-- POO / POL with datalist (auto-suggest code - name) -->
+      <div class="col-md-4">
+        <label class="mandatory">POO</label>
+        <input list="ports" name="poo" class="form-control" placeholder="Code or Name" required>
+      </div>
+      <div class="col-md-4">
+        <label class="mandatory">POL</label>
+        <input list="ports" name="pol" class="form-control" placeholder="Code or Name" required>
+      </div>
+    </div>
+
+    <datalist id="ports">
+      {% for code,name in port_mapping.items() %}
+        <option value="{{ code }} - {{ name }}"></option>
+        <option value="{{ name }}"></option>
+      {% endfor %}
+    </datalist>
+
+    <div class="row g-2 mb-2">
+      <div class="col-md-3"><label class="mandatory">Freight Payable</label><input type="text" name="freight" class="form-control" required></div>
+      <div class="col-md-3"><label>Vessel</label><input name="vessel" class="form-control" value="{{ prefill.vessel if prefill else '' }}"></div>
+      <div class="col-md-3"><label>Voyage</label><input name="voyage" class="form-control" value="{{ prefill.voyage if prefill else '' }}"></div>
+      <div class="col-md-3"><label class="mandatory">POD</label><input list="ports" type="text" name="pod" class="form-control" required></div>
+    </div>
+
+    <div class="row g-2 mb-2">
+      <div class="col-md-3"><label class="mandatory">FPOD</label><input list="ports" type="text" name="fpod" class="form-control" required></div>
+      <div class="col-md-3"><label>Container No</label><input name="container_no" class="form-control" value="{{ prefill.container_no if prefill else '' }}"></div>
+      <div class="col-md-3"><label>Total Packages</label><input name="total_packages" class="form-control" value="{{ prefill.packages if prefill else '' }}"></div>
+      <div class="col-md-3"><label class="mandatory">Shipment Type</label><input type="text" name="shipment_type" class="form-control" required></div>
+    </div>
+
+    <div class="row g-2 mb-2">
+      <div class="col-md-4">
+        <label>Container Size Type</label>
+        <select name="container_size" class="form-select">
+          {% for size in container_mapping.keys() %}
+            <option value="{{size}}" {% if prefill.container_size==size %}selected{% endif %}>{{size}} - {{container_mapping[size]}}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4"><label>A/SEAL No</label><input name="aseal" class="form-control"></div>
+      <div class="col-md-4"><label>C/SEAL No</label><input name="cseal" class="form-control"></div>
+    </div>
+
+    <div class="row g-2 mb-2">
+      <div class="col-md-3"><label class="mandatory">CBM</label><input type="text" name="cbm" class="form-control" value="{{ prefill.cbm if prefill else '' }}" required></div>
+      <div class="col-md-3"><label class="mandatory">Gross Weight</label><input name="gross_weight" class="form-control" value="{{ prefill.gross_weight if prefill else '' }}" required></div>
+      <div class="col-md-18"><label>Packages / Description</label><textarea name="packages" rows="3" class="form-control">{{ prefill.packages if prefill else '' }}</textarea></div>
+    </div>
+
+    <div class="text-end">
+      <button name="action" value="preview" class="btn btn-outline-primary">Preview BL</button>
+      <button name="action" value="download" class="btn btn-success">Download BL</button>
+    </div>
+  </form>
+</div>
+</body>
+</html>
